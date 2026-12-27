@@ -75,7 +75,7 @@ def parse_pool(b, off):
             n2 = b[p]; p += 1
             if n2 & 0x80:
                 n2 = ((n2 & 0x7F) << 8) | b[p]; p += 1
-            entries.append((p, n, b[p:p + n].decode("utf-8", "replace")))
+            entries.append((p, n2, b[p:p + n2].decode("utf-8", "replace")))
         else:
             n = struct.unpack_from("<H", b, p)[0]; p += 2
             if n & 0x8000:

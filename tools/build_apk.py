@@ -318,29 +318,33 @@ def main():
     unsigned = os.path.join(OUT, "shotpremium-unsigned.apk")
     if os.path.exists(unsigned):
         os.remove(unsigned)
+
+    def add_entry(z, name, data, stored=False, align=1):
+        zi = zipfile.ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
+        zi.compress_type = zipfile.ZIP_STORED if stored else zipfile.ZIP_DEFLATED
+        zi.external_attr = 0o644 << 16
+        if stored and align > 1:
+            off = z.fp.tell()
+            name_len = len(name.encode("utf-8"))
+            pad = (align - ((off + 30 + name_len) % align)) % align
+            if pad < 4:
+                pad += align
+            zi.extra = u16(0x0000) + u16(pad - 4) + b"\x00" * (pad - 4)
+        z.writestr(zi, data)
+
     with zipfile.ZipFile(unsigned, "w", zipfile.ZIP_DEFLATED) as z:
-        zi = zipfile.ZipInfo("AndroidManifest.xml", date_time=(2026, 1, 1, 0, 0, 0))
-        zi.compress_type = zipfile.ZIP_DEFLATED
-        z.writestr(zi, open(manifest_path, "rb").read())
-        zi = zipfile.ZipInfo("classes.dex", date_time=(2026, 1, 1, 0, 0, 0))
-        zi.compress_type = zipfile.ZIP_DEFLATED
-        z.writestr(zi, open(dex_path, "rb").read())
-        zi = zipfile.ZipInfo("resources.arsc", date_time=(2026, 1, 1, 0, 0, 0))
-        zi.compress_type = zipfile.ZIP_STORED
-        z.writestr(zi, build_arsc())
+        add_entry(z, "AndroidManifest.xml", open(manifest_path, "rb").read())
+        add_entry(z, "classes.dex", open(dex_path, "rb").read())
+        add_entry(z, "resources.arsc", build_arsc(), stored=True, align=4)
         icon_full = os.path.join(ROOT, "app", "src", "main", "res", "mipmap-xxxhdpi", "ic_launcher.png")
-        zi = zipfile.ZipInfo("res/mipmap-xxxhdpi/ic_launcher.png", date_time=(2026, 1, 1, 0, 0, 0))
-        zi.compress_type = zipfile.ZIP_STORED
-        z.writestr(zi, open(icon_full, "rb").read())
+        add_entry(z, "res/mipmap-xxxhdpi/ic_launcher.png", open(icon_full, "rb").read(), stored=True, align=4)
         assets_dir = os.path.join(ROOT, "app", "src", "main", "assets")
         if os.path.isdir(assets_dir):
             for base, _, files in os.walk(assets_dir):
                 for f in sorted(files):
                     full = os.path.join(base, f)
                     rel = os.path.relpath(full, assets_dir).replace(os.sep, "/")
-                    zi = zipfile.ZipInfo("assets/" + rel, date_time=(2026, 1, 1, 0, 0, 0))
-                    zi.compress_type = zipfile.ZIP_DEFLATED
-                    z.writestr(zi, open(full, "rb").read())
+                    add_entry(z, "assets/" + rel, open(full, "rb").read())
     print("wrote", unsigned, os.path.getsize(unsigned), "bytes")
 
     if args.no_sign:
@@ -354,7 +358,7 @@ def main():
          "--ks", KEYSTORE, "--ks-key-alias", KS_ALIAS,
          "--ks-pass", "pass:" + KS_PASS, "--key-pass", "pass:" + KS_PASS,
          "--min-sdk-version", "24",
-         "--v1-signing-enabled", "true", "--v2-signing-enabled", "true",
+         "--v1-signing-enabled", "true", "--v2-signing-enabled", "true", "--v3-signing-enabled", "true",
          "--out", signed, unsigned])
     run(["java", "-jar", apksigner_jar, "verify", "--verbose", "--print-certs", signed])
     print("\nAPK ready:", signed, os.path.getsize(signed), "bytes")

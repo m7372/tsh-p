@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<title>شوت بريميوم</title>
+<style>
+:root{
+  --bg:#07090f; --bg2:#0d1220; --card:#121a2c; --card2:#18223a;
+  --line:rgba(255,255,255,.08); --txt:#eef2fb; --muted:#8b97b3;
+  --gold:#ffb524; --gold2:#ff7a18; --red:#ff3b5c; --green:#22d38a;
+  --rad:18px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:"Segoe UI",Tahoma,Arial,sans-serif;direction:rtl}
+body{min-height:100vh;overflow-x:hidden}
+button,input{font-family:inherit}
+button{cursor:pointer;color:inherit}
+img{display:block}
+.hidden{display:none!important}
+
+/* scrollbars */
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:rgba(255,255,255,.15);border-radius:8px}
+
+/* ---------- splash / activation ---------- */
+#activation{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;
+  background:radial-gradient(1000px 600px at 80% -10%,rgba(255,181,36,.18),transparent 60%),radial-gradient(800px 500px at 10% 110%,rgba(255,59,92,.14),transparent 60%),var(--bg)}
+.brand-logo{width:92px;height:92px;border-radius:26px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;box-shadow:0 18px 50px rgba(255,140,20,.35)}
+.brand-logo svg{width:46px;height:46px;fill:#0a0d14}
+.act-title{font-size:34px;font-weight:900;margin:22px 0 6px;letter-spacing:-.5px;background:linear-gradient(90deg,#fff,#ffd58a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.act-sub{color:var(--muted);font-size:14px;margin-bottom:34px;text-align:center;line-height:1.8}
+.act-card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.act-card label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+.code-row{display:flex;gap:10px}
+.code-row input{flex:1;min-width:0;background:var(--bg2);border:1px solid var(--line);border-radius:14px;color:var(--txt);padding:15px 16px;font-size:18px;font-weight:700;letter-spacing:1px;outline:none;text-align:center;direction:ltr}
+.code-row input:focus{border-color:var(--gold)}
+.btn-gold{background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;border-radius:14px;color:#0a0d14;font-weight:800;font-size:15px;padding:15px 22px;white-space:nowrap;box-shadow:0 10px 26px rgba(255,150,20,.28)}
+.btn-gold:active{transform:scale(.98)}
+.btn-gold:disabled{opacity:.55}
+.act-err{min-height:22px;margin-top:12px;font-size:13px;color:var(--red);text-align:center;line-height:1.6}
+.act-note{margin-top:18px;color:var(--muted);font-size:12px;text-align:center;line-height:1.7}
+.spinner{width:18px;height:18px;border:2px solid rgba(0,0,0,.25);border-top-color:#0a0d14;border-radius:50%;display:inline-block;vertical-align:-3px;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- shell ---------- */
+#app{display:none;min-height:100vh;padding-bottom:24px}
+.topbar{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;padding:14px 18px;background:rgba(7,9,15,.82);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.tb-logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;flex:none}
+.tb-logo svg{width:19px;height:19px;fill:#0a0d14}
+.tb-name{font-weight:900;font-size:18px}
+.tb-sub{font-size:11px;color:var(--muted);margin-top:2px}
+.tb-spacer{flex:1}
+.icon-btn{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:17px}
+.pill{font-size:11px;font-weight:700;padding:6px 10px;border-radius:999px;background:rgba(34,211,138,.12);color:var(--green);border:1px solid rgba(34,211,138,.25);white-space:nowrap}
+
+/* ---------- home ---------- */
+.wrap{max-width:1100px;margin:0 auto;padding:18px}
+.hero{position:relative;border-radius:24px;overflow:hidden;padding:26px 24px;margin-bottom:22px;border:1px solid var(--line);
+  background:radial-gradient(600px 260px at 90% 0%,rgba(255,181,36,.22),transparent 65%),linear-gradient(140deg,#131c31,#0b1020)}
+.hero h1{margin:0 0 8px;font-size:26px;font-weight:900}
+.hero p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.8}
+.hero .pill{display:inline-block;margin-top:14px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;margin:8px 2px 14px}
+.sec-head h2{font-size:17px;margin:0;font-weight:800}
+.sec-head span{color:var(--muted);font-size:12px}
+.pkg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px}
+.pkg{position:relative;border-radius:20px;border:1px solid var(--line);background:linear-gradient(160deg,var(--card2),var(--card));padding:16px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;text-align:right;width:100%}
+.pkg:active{transform:scale(.985)}
+.pkg .num{font-size:28px;font-weight:900;color:var(--gold);line-height:1;opacity:.95}
+.pkg .nm{font-size:13.5px;font-weight:800;line-height:1.5;margin-top:10px}
+.pkg .tp{font-size:11px;color:var(--muted);margin-top:6px}
+.pkg.locked{opacity:.55}
+.pkg .lock{position:absolute;top:12px;left:12px;font-size:13px}
+.pkg .soon{position:absolute;top:12px;left:12px;font-size:10px;font-weight:700;color:#0a0d14;background:var(--gold);padding:3px 8px;border-radius:999px}
+.pkg::after{content:"";position:absolute;inset:auto -30% -60% auto;width:150px;height:150px;background:radial-gradient(circle,rgba(255,181,36,.18),transparent 70%);pointer-events:none}
+
+/* ---------- browser ---------- */
+.b-head{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.back-btn{width:40px;height:40px;border-radius:12px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none}
+.b-title{font-size:18px;font-weight:900;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{display:flex;gap:8px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px}
+.tab{padding:10px 18px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;white-space:nowrap;color:var(--muted)}
+.tab.on{background:linear-gradient(135deg,var(--gold),var(--gold2));color:#0a0d14;border-color:transparent}
+.search-row{display:flex;gap:8px;margin-bottom:14px}
+.search-row input{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;color:var(--txt);font-size:14px;outline:none}
+.search-row input:focus{border-color:var(--gold)}
+.search-row button{background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;color:#0a0d14;font-weight:800;border-radius:14px;padding:0 18px;font-size:13px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px}
+.chip{flex:none;padding:9px 14px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:12.5px;font-weight:600;color:var(--muted);white-space:nowrap}
+.chip.on{background:rgba(255,181,36,.14);border-color:rgba(255,181,36,.5);color:var(--gold)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;text-align:right;padding:0;width:100%}
+.card:active{transform:scale(.985);border-color:rgba(255,181,36,.5)}
+.card .thumb{width:100%;aspect-ratio:16/10;background:linear-gradient(140deg,#1b2540,#101728);display:flex;align-items:center;justify-content:center;overflow:hidden;position:relative}
+.card.poster .thumb{aspect-ratio:2/3}
+.card .thumb img{width:100%;height:100%;object-fit:contain;padding:6px}
+.card.poster .thumb img{object-fit:cover;padding:0}
+.card .thumb .ini{width:44px;height:44px;border-radius:12px;background:rgba(255,181,36,.14);color:var(--gold);font-weight:900;font-size:18px;display:flex;align-items:center;justify-content:center}
+.card .thumb .live-badge{position:absolute;top:8px;right:8px;background:rgba(255,59,92,.9);color:#fff;font-size:9px;font-weight:800;padding:2px 6px;border-radius:6px}
+.card .meta{padding:10px 11px 12px;flex:1}
+.card .nm{font-size:12.5px;font-weight:700;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:37px}
+.card .sub{font-size:10.5px;color:var(--muted);margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.state{padding:60px 20px;text-align:center;color:var(--muted);font-size:14px;line-height:2}
+.state .big{font-size:34px;margin-bottom:8px}
+.state .retry{margin-top:12px;background:var(--card);border:1px solid var(--line);padding:10px 20px;border-radius:12px;color:var(--txt);font-weight:700}
+
+/* ---------- series detail ---------- */
+.s-detail{display:flex;gap:16px;margin-bottom:18px}
+.s-poster{width:112px;aspect-ratio:2/3;border-radius:16px;overflow:hidden;background:var(--card);flex:none;border:1px solid var(--line)}
+.s-poster img{width:100%;height:100%;object-fit:cover}
+.s-info{flex:1;min-width:0}
+.s-info h2{margin:0 0 8px;font-size:19px;line-height:1.5}
+.s-info p{color:var(--muted);font-size:12.5px;line-height:1.8;margin:8px 0 0;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical;overflow:hidden}
+.ep-group{margin-bottom:14px;background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.ep-head{display:flex;align-items:center;justify-content:space-between;padding:13px 15px;font-weight:800;font-size:14px}
+.ep-head span{color:var(--muted);font-size:11.5px;font-weight:600}
+.ep{display:flex;align-items:center;gap:10px;padding:11px 15px;border-top:1px solid var(--line);width:100%;background:none;border-left:none;border-right:none;border-bottom:none;text-align:right}
+.ep:active{background:rgba(255,255,255,.04)}
+.ep .en{width:30px;height:30px;border-radius:9px;background:rgba(255,181,36,.14);color:var(--gold);font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.ep .et{flex:1;font-size:13px;font-weight:600;line-height:1.5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ep .play{color:var(--gold);font-size:14px}
+
+/* ---------- player ---------- */
+#player{position:fixed;inset:0;z-index:60;background:#000;display:none;flex-direction:column}
+#player.on{display:flex}
+#player .p-top{position:absolute;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:10px;padding:12px 14px;background:linear-gradient(180deg,rgba(0,0,0,.75),transparent);transition:opacity .25s}
+#player .p-title{flex:1;font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 4px #000}
+#player .p-close{width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);border:none;color:#fff;font-size:18px;display:flex;align-items:center;justify-content:center;flex:none}
+#player .p-live{font-size:10px;font-weight:800;background:var(--red);color:#fff;padding:3px 8px;border-radius:6px}
+#player video{position:absolute;inset:0;width:100%;height:100%;background:#000;outline:none}
+#player .p-msg{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;z-index:2;padding:24px;text-align:center;background:rgba(0,0,0,.68)}
+#player .p-msg.on{display:flex}
+#player .p-msg .txt{font-size:14px;color:#e6e9f2;line-height:1.9}
+#player .p-msg button{background:linear-gradient(135deg,var(--gold),var(--gold2));border:none;color:#0a0d14;font-weight:800;padding:12px 26px;border-radius:12px;font-size:14px}
+#player .p-load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border:3px solid rgba(255,255,255,.2);border-top-color:var(--gold);border-radius:50%;animation:spin .8s linear infinite;display:none;z-index:2}
+#player .p-load.on{display:block}
+
+/* ---------- settings sheet ---------- */
+#sheet{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+.sheet-box{width:100%;max-width:520px;background:var(--bg2);border:1px solid var(--line);border-bottom:none;border-radius:24px 24px 0 0;padding:22px 20px 30px;animation:up .22s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet-box h3{margin:0 0 16px;font-size:17px;display:flex;align-items:center;justify-content:space-between}
+.sheet-box h3 button{background:none;border:none;color:var(--muted);font-size:16px;padding:4px}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:13px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:700;text-align:left;direction:ltr}
+.btn-out{width:100%;margin-top:18px;background:rgba(255,59,92,.12);border:1px solid rgba(255,59,92,.35);color:var(--red);font-weight:800;padding:14px;border-radius:14px;font-size:14px}
+.about{margin-top:16px;color:var(--muted);font-size:12px;line-height:1.9;text-align:center}
+
+/* ---------- toast ---------- */
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:#1b2540;border:1px solid var(--line);color:#fff;padding:11px 20px;border-radius:999px;font-size:13px;font-weight:600;opacity:0;transition:.25s;z-index:99;pointer-events:none;max-width:86vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* focus (TV / keyboard) */
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px;border-radius:12px}
+@media (min-width:760px){
+  .wrap{padding:26px}
+  .hero{padding:34px 32px}
+  .hero h1{font-size:32px}
+  .cards{grid-template-columns:repeat(auto-fill,minmax(168px,1fr))}
+  .pkg-grid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== Activation ===== -->
+<div id="activation">
+  <div class="brand-logo">
+    <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+  </div>
+  <div class="act-title">شوت بريميوم</div>
+  <div class="act-sub">بث مباشر • أفلام • مسلسلات<br/>محتوى ضخم في تطبيق واحد</div>
+  <div class="act-card">
+    <label>كود التفعيل / الاشتراك</label>
+    <div class="code-row">
+      <input id="codeInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="أدخل الكود"/>
+      <button id="actBtn" class="btn-gold" onclick="doActivate()">تفعيل</button>
+    </div>
+    <div class="act-err" id="actErr"></div>
+    <div class="act-note">التفعيل يتم مرة واحدة ويُحفظ على جهازك</div>
+  </div>
+</div>
+
+<!-- ===== App ===== -->
+<div id="app">
+  <div class="topbar">
+    <div class="tb-logo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+    <div>
+      <div class="tb-name">شوت بريميوم</div>
+      <div class="tb-sub">Premium Streaming</div>
+    </div>
+    <div class="tb-spacer"></div>
+    <span class="pill" id="topPill">مفعّل ✓</span>
+    <button class="icon-btn" onclick="openSheet()" aria-label="الإعدادات">⚙️</button>
+  </div>
+
+  <!-- home -->
+  <div id="home" class="wrap">
+    <div class="hero">
+      <h1>أهلاً بك في شوت بريميوم</h1>
+      <p>اختر باقتك المفضلة واستمتع بالبث المباشر والأفلام والمسلسلات بجودة عالية.</p>
+      <span class="pill" id="heroPill">الاشتراك مفعّل</span>
+    </div>
+    <div class="sec-head">
+      <h2>الباقات المتاحة</h2>
+      <span id="pkgCount"></span>
+    </div>
+    <div class="pkg-grid" id="pkgGrid"></div>
+  </div>
+
+  <!-- browser -->
+  <div id="browser" class="wrap hidden">
+    <div class="b-head">
+      <button class="back-btn" onclick="closeBrowser()">→</button>
+      <div class="b-title" id="bTitle"></div>
+    </div>
+    <div id="bTabs" class="tabs"></div>
+    <div id="bSearch" class="search-row hidden">
+      <input id="qInput" type="search" placeholder="ابحث عن قناة أو فيلم أو مسلسل..." onkeydown="if(event.key==='Enter')doSearch()"/>
+      <button onclick="doSearch()">بحث</button>
+    </div>
+    <div id="bChips" class="chips hidden"></div>
+    <div id="bBody"></div>
+  </div>
+
+  <!-- series detail -->
+  <div id="series" class="wrap hidden">
+    <div class="b-head">
+      <button class="back-btn" onclick="closeSeries()">→</button>
+      <div class="b-title">تفاصيل المسلسل</div>
+    </div>
+    <div id="sBody"></div>
+  </div>
+
+  <!-- settings sheet -->
+  <div id="sheet" onclick="if(event.target===this)closeSheet()">
+    <div class="sheet-box">
+      <h3>الإعدادات <button onclick="closeSheet()">✕</button></h3>
+      <div class="kv"><span class="k">التطبيق</span><span class="v">شوت بريميوم 1.0</span></div>
+      <div class="kv"><span class="k">كود التفعيل</span><span class="v" id="sCode">—</span></div>
+      <div class="kv"><span class="k">الاشتراك</span><span class="v" id="sSub">—</span></div>
+      <div class="kv"><span class="k">تاريخ الانتهاء</span><span class="v" id="sExp">—</span></div>
+      <button class="btn-out" onclick="doLogout()">تسجيل الخروج / تغيير الكود</button>
+      <div class="about">شوت بريميوم — تطبيق بث مستقل<br/>جميع الحقوق محفوظة © 2026</div>
+    </div>
+  </div>
+
+  <!-- player -->
+  <div id="player">
+    <div class="p-top">
+      <button class="p-close" onclick="closePlayer()">✕</button>
+      <span class="p-live hidden" id="pLive">مباشر</span>
+      <div class="p-title" id="pTitle"></div>
+    </div>
+    <div class="p-load" id="pLoad"></div>
+    <video id="video" playsinline webkit-playsinline controls></video>
+    <div class="p-msg" id="pMsg">
+      <div class="txt" id="pMsgTxt"></div>
+      <button onclick="retryPlay()">إعادة المحاولة</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="/hls.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const enc = encodeURIComponent;
+const state = {
+  session:null, packages:[], pkg:null,
+  tab:'live', cat:null, items:[], loading:false,
+  builtinCats:[], series:null,
+  player:{url:'',title:'',live:false,hls:null,triedDirect:false}
+};
+
+function toast(msg){
+  const t=$('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200);
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+async function api(path){
+  try{
+    const r=await fetch(path,{cache:'no-store'});
+    return await r.json();
+  }catch(e){ return {ok:false,error:'تعذر الاتصال بالسيرفر'}; }
+}
+function show(id){ ['home','browser','series'].forEach(x=>$(x).classList.toggle('hidden',x!==id)); }
+
+/* ================= activation ================= */
+async function doActivate(){
+  const code=$('codeInput').value.trim();
+  if(!code){ $('actErr').textContent='أدخل كود التفعيل أولاً'; return; }
+  const btn=$('actBtn'); btn.disabled=true; btn.innerHTML='<span class="spinner"></span>';
+  $('actErr').textContent='';
+  const res=await api('/api/activate?code='+enc(code));
+  btn.disabled=false; btn.textContent='تفعيل';
+  if(res && res.activated){
+    state.session=res;
+    await boot();
+  }else{
+    $('actErr').textContent=(res&&res.error)||'كود التفعيل غير صحيح';
+  }
+}
+async function doLogout(){
+  await api('/api/logout');
+  state.session=null; closeSheet(); closePlayer();
+  $('app').style.display='none';
+  $('activation').style.display='flex';
+  $('codeInput').value=''; $('actErr').textContent='';
+}
+
+/* ================= boot / home ================= */
+async function boot(){
+  const data=await api('/api/bootstrap');
+  if(!data || !data.session){ $('activation').style.display='flex'; return; }
+  state.session=data.session;
+  state.packages=data.packages||[];
+  if(!state.session.activated){
+    $('activation').style.display='flex';
+    $('app').style.display='none';
+    return;
+  }
+  $('activation').style.display='none';
+  $('app').style.display='block';
+  $('sCode').textContent=state.session.code||'—';
+  $('sSub').textContent=state.session.name||'بريميوم';
+  $('sExp').textContent=state.session.expires||'غير محدد';
+  $('heroPill').textContent = state.session.expires ? ('مفعّل حتى '+state.session.expires) : 'الاشتراك مفعّل ✓';
+  renderHome();
+}
+
+function typeLabel(t){
+  if(t==='xtream') return 'بث مباشر • أفلام • مسلسلات';
+  if(t==='builtin') return 'مكتبة قنوات شاملة';
+  if(t==='soon') return 'قريباً';
+  return 'باقة';
+}
+function renderHome(){
+  const g=$('pkgGrid'); let html='';
+  state.packages.forEach((p,i)=>{
+    const num=(p.name||'').replace(/[^0-9٠-٩]/g,'').trim()||String(i+1);
+    const soon=p.type==='soon';
+    const locked=!!p.locked && !soon;
+    html+=`<button class="pkg ${locked?'locked':''}" onclick="openPkg('${esc(p.id)}')">
+      <div>
+        ${locked?'<span class="lock">🔒</span>':''}
+        ${soon?'<span class="soon">قريباً</span>':''}
+        <div class="num">${esc(num)}</div>
+      </div>
+      <div>
+        <div class="nm">${esc(p.name)}</div>
+        <div class="tp">${typeLabel(p.type)}${locked?' • غير مفعّل':''}</div>
+      </div>
+    </button>`;
+  });
+  g.innerHTML=html||'<div class="state">لا توجد باقات متاحة</div>';
+  $('pkgCount').textContent=state.packages.length+' باقة';
+}
+
+function openPkg(id){
+  const p=state.packages.find(x=>x.id===id);
+  if(!p) return;
+  if(p.type==='soon'){ toast('هذه الباقة قيد التجهيز حالياً'); return; }
+  if(p.locked){ toast('هذه الباقة غير مفعّلة في اشتراكك'); return; }
+  state.pkg=p; state.tab = p.type==='xtream' ? 'live' : 'cats';
+  state.cat=null; state.items=[]; state.series=null;
+  closePlayer();
+  show('browser');
+  $('bTitle').textContent=p.name;
+  if(p.type==='xtream') initXtream(); else initBuiltin();
+}
+
+function closeBrowser(){
+  closePlayer();
+  state.pkg=null;
+  show('home');
+  window.scrollTo(0,0);
+}
+
+/* ================= xtream ================= */
+function initXtream(){
+  const p=state.pkg;
+  $('bSearch').classList.add('hidden');
+  $('qInput').value='';
+  $('bTabs').classList.remove('hidden');
+  $('bTabs').innerHTML=[
+    ['live','📺 بث مباشر'],['vod','🎬 أفلام'],['series','🎞️ مسلسلات'],['search','🔍 بحث']
+  ].map(([k,l])=>`<button class="tab ${k===state.tab?'on':''}" onclick="setTab('${k}')">${l}</button>`).join('');
+  loadTab();
+}
+async function setTab(tab){
+  state.tab=tab; state.cat=null; state.items=[];
+  initXtream();
+}
+async function loadTab(){
+  const p=state.pkg, tab=state.tab;
+  if(tab==='search'){
+    $('bChips').classList.add('hidden');
+    $('bSearch').classList.remove('hidden');
+    renderState('🔍','ابحث عن أي قناة أو فيلم أو مسلسل في هذه الباقة');
+    return;
+  }
+  $('bSearch').classList.add('hidden');
+  $('bChips').classList.remove('hidden');
+  renderState('⏳','جاري تحميل الباقة...');
+  $('bChips').innerHTML='';
+  const action = tab==='live'?'get_live_categories': tab==='vod'?'get_vod_categories':'get_series_categories';
+  const cats=await api(`/api/x?src=${enc(p.src)}&action=${action}`);
+  if(!Array.isArray(cats)){
+    renderState('⚠️',(cats&&cats.error)||'تعذر تحميل الباقة، حاول لاحقاً',true);
+    return;
+  }
+  state.cats=cats;
+  renderChips(cats, 'cat');
+  if(cats.length){
+    await loadCategory(cats[0].category_id);
+  }else{
+    renderState('📭','لا توجد أقسام في هذه الباقة');
+  }
+}
+function renderChips(list, kind){
+  const box=$('bChips');
+  box.innerHTML=list.map((c,i)=>{
+    const id = kind==='cat' ? c.category_id : c.id;
+    const nm = kind==='cat' ? (c.category_name||'قسم') : c.name;
+    return `<button class="chip ${String(state.cat)===String(id)?'on':''}" onclick="selectChip('${esc(String(id))}',${i})">${esc(nm)}</button>`;
+  }).join('');
+}
+function selectChip(id, idx){
+  if(state.tab==='builtin'){ loadBuiltinCat(parseInt(id,10)); return; }
+  state.cat=id;
+  document.querySelectorAll('#bChips .chip').forEach((el,i)=>el.classList.toggle('on', i===idx));
+  if(state.tab==='live') loadCategory(id);
+  else if(state.tab==='vod') loadCategory(id);
+  else loadSeriesCat(id);
+}
+async function loadCategory(catId){
+  const p=state.pkg, tab=state.tab;
+  state.cat=catId;
+  renderState('⏳','جاري تحميل المحتوى...');
+  const action = tab==='live'?'get_live_streams':'get_vod_streams';
+  const arr=await api(`/api/x?src=${enc(p.src)}&action=${action}&cat=${enc(catId)}`);
+  if(!Array.isArray(arr)){
+    renderState('⚠️',(arr&&arr.error)||'تعذر تحميل المحتوى',true);
+    return;
+  }
+  state.items=arr;
+  renderStreams(arr, tab, p);
+}
+function itemsHtml(arr, kind){
+  const p=state.pkg;
+  return `<div class="cards">`+arr.map((s)=>{
+    const name=s.name||'';
+    const icon=s.stream_icon||s.cover||'';
+    const id = kind==='live'||kind==='vod' ? s.stream_id : s.series_id;
+    const ini = esc((name.match(/[\u0600-\u06FFA-Za-z0-9]/)||['#'])[0]);
+    const poster = kind!=='live';
+    return `<button class="card ${poster?'poster':''}" onclick="openItem('${kind}','${esc(String(id))}','${esc(s.container_extension||'')}','${esc(enc(name))}')">
+      <div class="thumb">${icon?`<img src="${esc(icon)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><span class="ini" style="display:none">${ini}</span>`:`<span class="ini">${ini}</span>`}
+      ${kind==='live'?'<span class="live-badge">● LIVE</span>':''}
+      </div>
+      <div class="meta"><div class="nm">${esc(name)}</div></div>
+    </button>`;
+  }).join('')+`</div>`;
+}
+function renderStreams(arr, kind, p){
+  if(!arr.length){ renderState('📭','لا توجد عناصر في هذا القسم'); return; }
+  $('bBody').innerHTML=itemsHtml(arr, kind);
+}
+async function loadSeriesCat(catId){
+  state.cat=catId;
+  renderState('⏳','جاري تحميل المسلسلات...');
+  const p=state.pkg;
+  const arr=await api(`/api/x?src=${enc(p.src)}&action=get_series&cat=${enc(catId)}`);
+  if(!Array.isArray(arr)){ renderState('⚠️',(arr&&arr.error)||'تعذر تحميل المسلسلات',true); return; }
+  renderStreams(arr,'series',p);
+}
+
+function openItem(kind, id, ext, encName){
+  const name=decodeURIComponent(encName);
+  if(kind==='series'){ openSeries(id, name); return; }
+  const p=state.pkg;
+  playSrc = {src:p.src, kind:kind==='live'?'live':'movie', id:id, ext:kind==='live'?'m3u8':(ext||'mp4')};
+  const kind2 = kind==='live' ? 'live' : 'movie';
+  playFromApi(kind2, id, kind2==='live'?'m3u8':(ext||'mp4'), name, kind2==='live');
+}
+let playSrc=null;
+async function playFromApi(kind, id, ext, name, live){
+  const p=state.pkg;
+  toast('جاري تجهيز البث...');
+  const res=await api(`/api/play?src=${enc(p.src)}&kind=${enc(kind)}&id=${enc(id)}&ext=${enc(ext)}`);
+  if(!res || !res.url){ toast((res&&res.error)||'تعذر تشغيل المحتوى'); return; }
+  openPlayer(res.url, name, live);
+}
+
+/* ================= series ================= */
+async function openSeries(id, name){
+  const p=state.pkg;
+  $('sBody').innerHTML='<div class="state">⏳ جاري تحميل المسلسل...</div>';
+  show('series'); window.scrollTo(0,0);
+  const info=await api(`/api/x?src=${enc(p.src)}&action=get_series_info&id=${enc(id)}`);
+  if(!info || !info.seasons){
+    $('sBody').innerHTML='<div class="state">⚠️ '+esc((info&&info.error)||'تعذر تحميل تفاصيل المسلسل')+'</div>';
+    return;
+  }
+  const inf=info.info||{};
+  const title=inf.name||name||'مسلسل';
+  const cover=inf.cover||inf.movie_image||'';
+  const plot=inf.plot||'';
+  let html=`<div class="s-detail">
+    <div class="s-poster">${cover?`<img src="${esc(cover)}" onerror="this.style.display='none'"/>`:''}</div>
+    <div class="s-info"><h2>${esc(title)}</h2>${inf.releaseDate?`<span class="pill">${esc(inf.releaseDate)}</span>`:''}${plot?`<p>${esc(plot)}</p>`:''}</div>
+  </div>`;
+  const eps=info.episodes||{};
+  const epsHtml = Object.values(eps).map(arr=>{
+    if(!Array.isArray(arr)||!arr.length) return '';
+    const list=arr.slice().sort((a,b)=>(parseInt(a.episode_num,10)||0)-(parseInt(b.episode_num,10)||0));
+    const head=list[0];
+    const sname=(head.info&&head.info.season)||'';
+    return `<div class="ep-group">
+      <div class="ep-head">${sname?esc(sname):'حلقات'} <span>${list.length} حلقة</span></div>
+      ${list.map(e=>`<button class="ep" onclick="playEpisode('${esc(String(e.id))}','${esc(e.container_extension||'mp4')}','${esc(enc((e.title||('الحلقة '+e.episode_num))))}')">
+        <span class="en">${esc(String(e.episode_num||''))}</span>
+        <span class="et">${esc(e.title||('الحلقة '+e.episode_num))}</span>
+        <span class="play">▶</span>
+      </button>`).join('')}
+    </div>`;
+  }).join('');
+  html += epsHtml || '<div class="state">📭 لا توجد حلقات متاحة لهذا المسلسل</div>';
+  $('sBody').innerHTML=html;
+  state.series={id:id,title:title};
+}
+function closeSeries(){
+  show('browser'); window.scrollTo(0,0);
+}
+function playEpisode(id, ext, encTitle){
+  const title=decodeURIComponent(encTitle);
+  playFromApi('series', id, ext||'mp4', title, false);
+}
+
+/* ================= search ================= */
+async function doSearch(){
+  const q=$('qInput').value.trim();
+  if(!q){ toast('أدخل كلمة البحث'); return; }
+  const p=state.pkg;
+  renderState('⏳','جاري البحث عن "'+q+'"...');
+  const res=await api(`/api/x?src=${enc(p.src)}&action=search&q=${enc(q)}`);
+  if(!res || res.error){ renderState('⚠️',(res&&res.error)||'فشل البحث',true); return; }
+  let html='';
+  if((res.live||[]).length) html+=`<div class="sec-head"><h2>📺 قنوات مباشرة</h2><span>${res.live.length}</span></div>`+itemsHtml(res.live,'live');
+  if((res.vod||[]).length) html+=`<div class="sec-head" style="margin-top:22px"><h2>🎬 أفلام</h2><span>${res.vod.length}</span></div>`+itemsHtml(res.vod,'vod');
+  if((res.series||[]).length) html+=`<div class="sec-head" style="margin-top:22px"><h2>🎞️ مسلسلات</h2><span>${res.series.length}</span></div>`+itemsHtml(res.series,'series');
+  $('bBody').innerHTML=html||'<div class="state"><div class="big">🔍</div>لا توجد نتائج مطابقة</div>';
+}
+
+/* ================= builtin (alammna catalog) ================= */
+async function initBuiltin(){
+  $('bTabs').innerHTML='';
+  $('bTabs').classList.remove('hidden');
+  $('bTabs').innerHTML=`<button class="tab on" onclick="setTab('cats')">📺 الأقسام</button>`;
+  state.tab='builtin';
+  $('bSearch').classList.remove('hidden');
+  $('qInput').value='';
+  $('bChips').classList.add('hidden');
+  renderState('⏳','جاري تحميل المكتبة...');
+  const cats=await api('/api/builtin/cats');
+  if(!Array.isArray(cats)){ renderState('⚠️',(cats&&cats.error)||'تعذر تحميل المكتبة',true); return; }
+  state.builtinCats=cats;
+  $('bBody').innerHTML=`<div class="cards">`+cats.map((c,i)=>{
+    const ini=esc((c.name.match(/[\u0600-\u06FFA-Za-z0-9]/)||['#'])[0]);
+    return `<button class="card" onclick="loadBuiltinCat(${i})">
+      <div class="thumb"><span class="ini">${ini}</span></div>
+      <div class="meta"><div class="nm">${esc(c.name)}</div><div class="sub">${c.count} قناة</div></div>
+    </button>`;
+  }).join('')+`</div>`;
+}
+async function loadBuiltinCat(idx){
+  state.cat=idx;
+  $('bSearch').classList.remove('hidden');
+  renderState('⏳','جاري تحميل القنوات...');
+  const res=await api(`/api/builtin/list?cat=${idx}&size=200`);
+  if(!res || !res.items){ renderState('⚠️',(res&&res.error)||'تعذر تحميل القنوات',true); return; }
+  renderBuiltin(res);
+}
+async function searchBuiltin(q){
+  renderState('⏳','جاري البحث...');
+  const res=await api(`/api/builtin/list?q=${enc(q)}&size=200`);
+  if(!res || !res.items){ renderState('⚠️',(res&&res.error)||'فشل البحث',true); return; }
+  renderBuiltin(res);
+}
+function renderBuiltin(res){
+  if(!res.items.length){ renderState('📭','لا توجد قنوات'); return; }
+  $('bBody').innerHTML=`<div class="cards">`+res.items.map(ch=>{
+    const name=ch.n||''; const logo=ch.l||'';
+    const ini=esc((name.match(/[\u0600-\u06FFA-Za-z0-9]/)||['#'])[0]);
+    return `<button class="card" onclick="playBuiltin('${esc(enc(ch.u))}','${esc(enc(name))}')">
+      <div class="thumb">${logo?`<img src="${esc(logo)}" loading="lazy" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/><span class="ini" style="display:none">${ini}</span>`:`<span class="ini">${ini}</span>`}</div>
+      <div class="meta"><div class="nm">${esc(name)}</div>${ch.group?`<div class="sub">${esc(ch.group)}</div>`:''}</div>
+    </button>`;
+  }).join('')+`</div>`+ (res.total>res.items.length?`<div class="state">عرض ${res.items.length} من ${res.total} — استخدم البحث للوصول لباقي القنوات</div>`:'');
+}
+if($('qInput')) $('qInput').addEventListener('keydown',e=>{
+  if(e.key!=='Enter') return;
+  if(state.tab==='builtin'){ const q=$('qInput').value.trim(); if(q) searchBuiltin(q); else initBuiltin(); }
+  else doSearch();
+});
+function playBuiltin(encUrl, encName){
+  const url=decodeURIComponent(encUrl), name=decodeURIComponent(encName);
+  openPlayer('/proxy?u='+enc(url)+'&s=alammna', name, /\.ts(\?|$)/i.test(url)?false:/(live|m3u8)/i.test(url));
+}
+
+/* ================= state render ================= */
+function renderState(icon,text,retry){
+  $('bBody').innerHTML=`<div class="state"><div class="big">${icon}</div>${esc(text)}${retry?'<br/><button class="retry" onclick="retryLoad()">إعادة المحاولة</button>':''}</div>`;
+}
+async function retryLoad(){
+  if(state.tab==='builtin'){ initBuiltin(); return; }
+  if(state.tab==='search'){ doSearch(); return; }
+  loadTab();
+}
+
+/* ================= player ================= */
+function openPlayer(url, title, live){
+  const pl=state.player;
+  destroyHls();
+  pl.url=url; pl.title=title; pl.live=!!live; pl.triedDirect=false;
+  $('pTitle').textContent=title||'';
+  $('pLive').classList.toggle('hidden', !live);
+  $('pMsg').classList.remove('on');
+  $('pLoad').classList.add('on');
+  $('player').classList.add('on');
+  const v=$('video');
+  v.pause();
+  v.removeAttribute('src');
+  try{ v.load(); }catch(e){}
+  startPlay();
+}
+function destroyHls(){
+  const pl=state.player;
+  if(pl.hls){ try{ pl.hls.destroy(); }catch(e){} pl.hls=null; }
+}
+function startPlay(){
+  const pl=state.player, v=$('video');
+  const url=pl.url;
+  if(!url){ return; }
+  $('pMsg').classList.remove('on');
+  $('pLoad').classList.add('on');
+  if(window.Hls && Hls.isSupported() && !pl.triedDirect){
+    try{
+      const hls=new Hls({
+        maxBufferLength:30, maxMaxBufferLength:60, enableWorker:true,
+        lowLatencyMode:false, backBufferLength:30, manifestLoadingMaxRetry:2,
+        fragLoadingMaxRetry:3, levelLoadingMaxRetry:2
+      });
+      pl.hls=hls;
+      hls.on(Hls.Events.MANIFEST_PARSED, ()=>{ v.play().catch(()=>{}); });
+      hls.on(Hls.Events.ERROR, (ev,data)=>{
+        if(data && data.fatal){
+          destroyHls();
+          if(!pl.triedDirect){ /* try native/direct */ }
+          if(!pl.triedDirect && !/\.m3u8(\?|$)/i.test(url)){
+            pl.triedDirect=true; v.src=url; v.play().catch(()=>{});
+            return;
+          }
+          showPlayerError('تعذر تشغيل هذا المحتوى حالياً');
+        }
+      });
+      hls.loadSource(url);
+      hls.attachMedia(v);
+      return;
+    }catch(e){ /* fallthrough */ }
+  }
+  v.src=url;
+  v.play().catch(()=>{});
+}
+function showPlayerError(msg){
+  destroyHls();
+  $('pLoad').classList.remove('on');
+  $('pMsgTxt').textContent=msg||'تعذر تشغيل هذا المحتوى';
+  $('pMsg').classList.add('on');
+}
+function retryPlay(){
+  const pl=state.player;
+  destroyHls();
+  $('pMsg').classList.remove('on');
+  $('pLoad').classList.add('on');
+  const v=$('video');
+  v.removeAttribute('src'); try{ v.load(); }catch(e){}
+  pl.triedDirect=false;
+  startPlay();
+}
+function closePlayer(){
+  const v=$('video');
+  destroyHls();
+  try{ v.pause(); v.removeAttribute('src'); v.load(); }catch(e){}
+  $('player').classList.remove('on');
+  $('pMsg').classList.remove('on');
+  $('pLoad').classList.remove('on');
+}
+$('video').addEventListener('waiting',()=>$('pLoad').classList.add('on'));
+$('video').addEventListener('playing',()=>{ $('pLoad').classList.remove('on'); $('pMsg').classList.remove('on'); });
+$('video').addEventListener('canplay',()=>$('pLoad').classList.remove('on'));
+$('video').addEventListener('error',()=>{
+  const pl=state.player;
+  if(!pl.url) return;
+  if(window.Hls && Hls.isSupported() && !pl.triedDirect && pl.hls==null && !pl.triedNative && !/\.m3u8(\?|$)/i.test(pl.url)){
+    pl.triedNative=true;
+  }
+  if(pl.hls==null) showPlayerError('تعذر تشغيل هذا المحتوى');
+});
+$('video').addEventListener('stalled',()=>$('pLoad').classList.add('on'));
+
+/* ================= sheet & keys & back ================= */
+function openSheet(){ $('sheet').classList.add('on'); }
+function closeSheet(){ $('sheet').classList.remove('on'); }
+window.__back=function(){
+  if($('player').classList.contains('on')){ closePlayer(); return true; }
+  if(!$('series').classList.contains('hidden')){ closeSeries(); return true; }
+  if(!$('browser').classList.contains('hidden')){ closeBrowser(); return true; }
+  if($('sheet').classList.contains('on')){ closeSheet(); return true; }
+  return false;
+};
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    if($('player').classList.contains('on')) closePlayer();
+    else if($('sheet').classList.contains('on')) closeSheet();
+    else if(!$('series').classList.contains('hidden')) closeSeries();
+    else if(!$('browser').classList.contains('hidden')) closeBrowser();
+  }
+});
+$('codeInput').addEventListener('keydown',e=>{ if(e.key==='Enter') doActivate(); });
+
+/* start */
+boot();
+</script>
+</body>
+</html>

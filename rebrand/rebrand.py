@@ -222,9 +222,9 @@ def main():
 
     files["AndroidManifest.xml"] = patch_axml(files["AndroidManifest.xml"], MANIFEST_REPL)
     files["resources.arsc"] = patch_arsc(files["resources.arsc"])
-    for dn in ("classes.dex", "classes2.dex", "classes3.dex"):
-        if dn in files:
-            files[dn] = patch_dex(files[dn])
+    # DEX is left byte-identical: modifying a string breaks the mandatory sorted
+    # order of string_ids (ART rejects unsorted tables) and hardcoded class names
+    # such as com.alamna.plus.TvHomeLauncher must stay untouched.
     make_icons(files)
 
     shutil.rmtree(WORK, ignore_errors=True)

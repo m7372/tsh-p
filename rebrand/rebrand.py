@@ -222,9 +222,12 @@ def main():
 
     files["AndroidManifest.xml"] = patch_axml(files["AndroidManifest.xml"], MANIFEST_REPL)
     files["resources.arsc"] = patch_arsc(files["resources.arsc"])
-    # DEX is left byte-identical: modifying a string breaks the mandatory sorted
-    # order of string_ids (ART rejects unsorted tables) and hardcoded class names
-    # such as com.alamna.plus.TvHomeLauncher must stay untouched.
+    # Rebranded UI strings are provided as properly assembled DEX files (smali
+    # round-trip guarantees sorted string_ids and untouched class names).
+    for dn in ("classes.dex", "classes2.dex", "classes3.dex"):
+        p = os.path.join(HERE, "dex_patched", dn)
+        if os.path.exists(p):
+            files[dn] = open(p, "rb").read()
     make_icons(files)
 
     shutil.rmtree(WORK, ignore_errors=True)

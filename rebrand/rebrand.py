@@ -163,8 +163,7 @@ def patch_dex(b):
     if b[:4] != b"dex\n":
         return bytes(b)
     str_ids_size, str_ids_off = struct.unpack_from("<II", b, 56)
-    appended = bytearray()
-    base_append = len(b)
+    changed = False
     for i in range(str_ids_size):
         off = struct.unpack_from("<I", b, str_ids_off + i * 4)[0]
         p = off
@@ -174,33 +173,18 @@ def patch_dex(b):
         try:
             s = raw.decode("utf-8")
         except UnicodeDecodeError:
-            s = raw.decode("utf-8", "replace")
-        new = s
-        if OLD_PKG in new and not new.startswith("L"):
-            new = new.replace(OLD_PKG, NEW_PKG)
-        if "عالمنا" in new:
-            new = new.replace("عالمنا", "شوت بريميوم")
-        if "Alammna+" in new:
-            new = new.replace("Alammna+", "Shot Premium")
-        if new == s:
             continue
-        new_raw = new.encode("utf-8")
-        # in-place if identical byte length
-        if len(new_raw) == len(raw):
-            b[p:end] = new_raw
-        else:
-            entry = puleb(len(new.encode("utf-16-le")) // 2) + new_raw + b"\x00"
-            new_off = base_append + len(appended)
-            appended += entry
-            struct.pack_into("<I", b, str_ids_off + i * 4, new_off)
-    if appended:
-        b += appended
-        struct.pack_into("<I", b, 32, len(b))  # file_size
-    # recompute signature + checksum
-    sig = hashlib.sha1(bytes(b[32:])).digest()
-    b[12:32] = sig
-    chk = zlib.adler32(bytes(b[12:])) & 0xFFFFFFFF
-    struct.pack_into("<I", b, 8, chk)
+        if OLD_PKG in s and not s.startswith("L"):
+            new = s.replace(OLD_PKG, NEW_PKG)
+            new_raw = new.encode("utf-8")
+            if len(new_raw) == len(raw):
+                b[p:end] = new_raw
+                changed = True
+    if changed:
+        sig = hashlib.sha1(bytes(b[32:])).digest()
+        b[12:32] = sig
+        chk = zlib.adler32(bytes(b[12:])) & 0xFFFFFFFF
+        struct.pack_into("<I", b, 8, chk)
     return bytes(b)
 
 

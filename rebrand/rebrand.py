@@ -174,9 +174,8 @@ def patch_dex(b):
             s = raw.decode("utf-8")
         except UnicodeDecodeError:
             continue
-        if OLD_PKG in s and not s.startswith("L"):
-            new = s.replace(OLD_PKG, NEW_PKG)
-            new_raw = new.encode("utf-8")
+        if s == OLD_PKG:
+            new_raw = NEW_PKG.encode("utf-8")
             if len(new_raw) == len(raw):
                 b[p:end] = new_raw
                 changed = True
